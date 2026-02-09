@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --glass-bg: rgba(255, 255, 255, 0.9);
+        }
+
+        body { 
+            background: #f0f2f5;
+            background-image: radial-gradient(circle at 20% 30%, #e1e8ed 0%, transparent 40%), 
+                              radial-gradient(circle at 80% 70%, #d6e0f0 0%, transparent 40%);
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .converter-card { 
+            width: 100%;
+            max-width: 420px; 
+            background: var(--glass-bg);
+            border-radius: 24px; 
+            padding: 35px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+            border: 1px solid rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease;
+        }
+
+        .converter-card:hover {
+            transform: translateY(-5px);
+        }
+
+        h3 { 
+            font-weight: 800; 
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-size: 0.9rem;
+            color: #4e86b7;
+            margin-right: 10px;
+            font-weight: 600;
+        }
+
+        input[type="date"] {
+            border: 2px solid #eee;
+            border-radius: 12px;
+            padding: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        input[type="date"]:focus {
+            border-color: #667eea;
+            box-shadow:1px 2px 3px 4px rgb(4, 11, 111);
+            outline: none;
+        }
+
+        .result-box { 
+            margin-top: 25px;
+            background: var(--primary-gradient);
+            border-radius: 15px; 
+            padding: 20px; 
+            color: white; 
+            font-size: 1.4rem;
+            box-shadow: 0 10px 20px rgb(40, 53, 105);
+            position: relative;
+            overflow: hidden;
+            animation: fadeIn 0.5s ease;
+        }
+
+        /* افکت درخشش روی باکس نتیجه */
+        .result-box::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+           
+            transform: rotate(45deg);
+            pointer-events: none;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .footer-text {
+            color: #adb5bd;
+            font-size: 0.75rem;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="converter-card text-center">
+    <h3>تبدیل تاریخ هوشمند</h3>
+    
+    <div class="text-end mb-3">
+        <label for="gregorianDate" class="form-label">انتخاب تاریخ میلادی</label>
+        <input type="date" id="gregorianDate" class="form-control form-control-lg">
+    </div>
+
+    <div id="resultContainer" style="display: none;">
+        <div class="result-box" id="shamsiResult">
+            </div>
+    </div>
+    
+    <div id="placeholderText" class="py-4 text-muted">
+        <small>لطفاً یک تاریخ انتخاب کنید تا معادل شمسی آن محاسبه شود.</small>
+    </div>
+    
+   
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jalaali-js/dist/jalaali.min.js"></script>
+
+<script>
+    const dateInput = document.getElementById('gregorianDate');
+    const resultBox = document.getElementById('shamsiResult');
+    const resultContainer = document.getElementById('resultContainer');
+    const placeholderText = document.getElementById('placeholderText');
+
+    dateInput.addEventListener('change', function() {
+        const val = this.value;
+        if (!val) {
+            resultContainer.style.display = 'none';
+            placeholderText.style.display = 'block';
+            return;
+        }
+
+        const parts = val.split('-');
+        const gy = parseInt(parts[0]);
+        const gm = parseInt(parts[1]);
+        const gd = parseInt(parts[2]);
+
+        const jDate = jalaali.toJalaali(gy, gm, gd);
+
+        // نمایش با انیمیشن
+        placeholderText.style.display = 'none';
+        resultContainer.style.display = 'block';
+        
+        // فرمت کردن اعداد به فارسی (اختیاری)
+        const farsiDate = `${jDate.jy}/${jDate.jm}/${jDate.jd}`;
+        resultBox.innerHTML = `<span style="font-size: 0.9rem; opacity: 0.8; display:block;">تاریخ شمسی:</span> ${farsiDate}`;
+    });
+</script>
+
+</body>
+</html>
